@@ -13,27 +13,23 @@
 
   var ua = navigator.userAgent || "";
   var params = new URLSearchParams(location.search);
-  // TikTok's in-app browser blocks App Store links, so people have to open
-  // the page in Safari first. ?preview=tiktok shows that version anywhere.
-  var inTikTok = /musical_ly|BytedanceWebview|Bytedance|TikTok|trill_|aweme/i.test(ua) ||
-    params.get("preview") === "tiktok";
+  // In-app browsers (TikTok's above all) block App Store links, so people
+  // have to open the page in Safari first. TikTok names itself in its user
+  // agent; other in-app browsers on iPhone leave out the "Safari/" that
+  // Safari, Chrome, Firefox and Edge all send. ?preview=tiktok shows that
+  // version anywhere.
+  var namesTikTok = /musical_ly|BytedanceWebview|Bytedance|TikTok|trill_|aweme/i.test(ua);
+  var iosInApp = /iPhone|iPad|iPod/i.test(ua) && !/Safari\//.test(ua);
+  var inTikTok = namesTikTok || iosInApp || params.get("preview") === "tiktok";
   var onAndroid = /Android/i.test(ua);
 
   // ?via=<label> names the campaign (set by /get, the TikTok bio link).
+  // TikTok's "Open in browser" opens the address that was tapped, so the bio
+  // must be the /get link for Safari to go straight to the App Store (a reload
+  // to ?via= inside TikTok was tried on 18 Dec 2026 and TikTok ignored it).
   var via = (params.get("via") || "").toLowerCase();
   if (!/^[a-z0-9_]{1,40}$/.test(via)) via = "";
   var campaign = via || "website";
-
-  // Inside TikTok, reload once as ?via=tiktok_bio, so that "Open in browser"
-  // opens that address and goes straight to the App Store (below) instead of
-  // showing this page again. TikTok ignored a silent history.replaceState
-  // (tested 18 Dec 2026), so this is a real navigation; it runs in the head,
-  // before anything is drawn. Not for ?preview=tiktok.
-  if (inTikTok && !via && !onAndroid && params.get("preview") !== "tiktok") {
-    params.set("via", "tiktok_bio");
-    location.replace(location.pathname + "?" + params.toString() + location.hash);
-    return;
-  }
 
   var root = document.documentElement;
   if (inTikTok) root.classList.add("in-tiktok");

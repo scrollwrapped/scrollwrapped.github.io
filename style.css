@@ -1,0 +1,330 @@
+/* Scroll Wrapped website. No external fonts, scripts or trackers. */
+:root {
+  --bg: #0b0716;
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.72);
+  --faint: rgba(255, 255, 255, 0.5);
+  --pink: #ff3d8b;
+  --cyan: #4ef0f5;
+  --yellow: #ffd23f;
+  --card: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.12);
+  --radius: 22px;
+  --rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--rounded);
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* The neon glow behind everything, like the slideshow backgrounds. */
+.glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    /* The purple (left) and pink (right) glows mirror each other. */
+    radial-gradient(40% 35% at 15% 20%, rgba(120, 60, 255, 0.55), transparent 70%),
+    radial-gradient(40% 35% at 85% 20%, rgba(255, 61, 139, 0.5), transparent 70%),
+    radial-gradient(40% 35% at 70% 75%, rgba(78, 240, 245, 0.22), transparent 70%),
+    radial-gradient(45% 40% at 20% 85%, rgba(255, 61, 139, 0.25), transparent 70%);
+  filter: blur(10px);
+}
+
+a { color: var(--cyan); }
+
+h1, h2, h3 {
+  font-family: var(--system);
+  font-stretch: condensed;
+  font-weight: 800;
+}
+
+.wrap {
+  width: min(92vw, 640px);
+  margin: 0 auto;
+}
+
+/* ---------- TikTok banner ---------- */
+
+.tiktok-banner {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 14px 64px 14px 18px;
+  background: var(--yellow);
+  color: #1a1200;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.35;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.tiktok-banner .dots {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.12);
+  letter-spacing: 1px;
+}
+.tiktok-banner svg {
+  position: absolute;
+  right: 14px;
+  top: 6px;
+  width: 40px;
+  height: 40px;
+}
+.tiktok-banner.nudge { animation: nudge 0.5s ease-in-out 2; }
+@keyframes nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+.in-tiktok .tiktok-banner { display: block; }
+.in-tiktok .tiktok-hint { display: block; }
+
+/* ---------- Hero ---------- */
+
+.hero {
+  text-align: center;
+  padding: 44px 0 8px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--system);
+  font-stretch: expanded;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: var(--cyan);
+}
+.brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(40px, 11.4vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+h1 .accent {
+  background: linear-gradient(90deg, var(--cyan), #b18cff 55%, var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lede {
+  margin: 0 auto;
+  max-width: 30em;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+/* ---------- Download button ---------- */
+
+.cta {
+  margin: 26px 0 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.store-badge {
+  display: inline-block;
+  line-height: 0;
+  border-radius: 12px;
+  transition: transform 0.15s ease;
+}
+.store-badge:active { transform: scale(0.97); }
+.store-badge img {
+  height: 56px;
+  width: auto;
+}
+.cta-note {
+  color: var(--faint);
+  font-size: 14px;
+}
+.tiktok-hint {
+  display: none;
+  color: var(--yellow);
+  font-weight: 600;
+  font-size: 15px;
+}
+.android-note {
+  display: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+.on-android .android-note { display: block; }
+
+/* ---------- Card showcase (transparent export of the App Store search-results
+   design, Figma "Website · Card fan · transparent") ---------- */
+
+/* The gap above the cards matches the gap below them (to the first feature). */
+.hero { padding-bottom: 0; }
+.hero .cta { margin-bottom: 0; }
+.showcase {
+  --gap: 34px;
+  margin: var(--gap) auto var(--gap);
+}
+.showcase img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.after-showcase { padding-top: 0; }
+
+/* On phones the cards run edge to edge, so they're as big as they can be. */
+@media (max-width: 700px) {
+  .showcase {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase img { animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.1) both 0.05s; }
+  @keyframes rise {
+    from { opacity: 0; translate: 0 30px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
+/* ---------- Sections ---------- */
+
+section { padding: 30px 0; }
+h2 {
+  font-size: 32px;
+  line-height: 1.1;
+  margin: 0 0 18px;
+}
+/* A short line under a section heading (How it works). */
+h2:has(+ .section-intro) { margin-bottom: 6px; }
+.section-intro {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.features {
+  display: grid;
+  gap: 14px;
+}
+.feature {
+  padding: 20px 22px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.feature h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.feature p { margin: 0; color: var(--muted); }
+.feature .icon {
+  font-size: 22px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  display: grid;
+  gap: 12px;
+}
+.steps li {
+  position: relative;
+  padding: 16px 18px 16px 62px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.steps li strong { color: var(--text); }
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #0b0716;
+  background: var(--cyan);
+}
+
+.faq details {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 17px;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; float: right; color: var(--faint); }
+.faq details[open] summary::after { content: "–"; }
+.faq p { color: var(--muted); margin: 10px 0 0; }
+
+/* ---------- Footer ---------- */
+
+footer {
+  padding: 30px 0 50px;
+  color: var(--faint);
+  font-size: 14px;
+  text-align: center;
+}
+footer nav {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin-bottom: 14px;
+}
+footer nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+footer p { margin: 6px 0; }
+
+/* ---------- Plain text pages (privacy policy) ---------- */
+
+.doc { padding: 36px 0 10px; }
+.doc .brand { text-decoration: none; }
+.doc h1 { font-size: clamp(34px, 8vw, 46px); }
+.doc h2 { font-size: 24px; margin: 26px 0 8px; }
+.doc p, .doc li { color: var(--muted); }
+.doc strong { color: var(--text); }
+.doc .short {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 700;
+}

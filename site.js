@@ -23,11 +23,13 @@
   var inTikTok = namesTikTok || iosInApp || params.get("preview") === "tiktok";
   var onAndroid = /Android/i.test(ua);
 
-  // ?via=<label> names the campaign (set by /get, the TikTok bio link).
-  // TikTok's "Open in browser" opens the address that was tapped, so the bio
-  // must be the /get link for Safari to go straight to the App Store (a reload
-  // to ?via= inside TikTok was tried on 18 Dec 2026 and TikTok ignored it).
-  var via = (params.get("via") || "").toLowerCase();
+  // The campaign label: ?via=<label>, or data-via on <html> (the /app and /get
+  // bio pages, which are this page under another address). TikTok's "Open in
+  // browser" opens the address that was tapped, so the bio must be /app for
+  // Safari to go straight to the App Store. The bio page must not hop to
+  // another address inside TikTok: on 18 Dec 2026 TikTok blocked the hop from
+  // /app to /?via=tiktok_bio with its own "Open this link in your browser" page.
+  var via = (params.get("via") || document.documentElement.getAttribute("data-via") || "").toLowerCase();
   if (!/^[a-z0-9_]{1,40}$/.test(via)) via = "";
   var campaign = via || "website";
 

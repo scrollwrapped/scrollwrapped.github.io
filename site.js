@@ -24,14 +24,15 @@
   if (!/^[a-z0-9_]{1,40}$/.test(via)) via = "";
   var campaign = via || "website";
 
-  // Inside TikTok, label the page's own address, so that "Open in browser"
-  // opens scrollwrapped.com/?via=tiktok_bio and goes straight to the App Store
-  // (below) instead of showing this page again. Not for ?preview=tiktok.
-  if (inTikTok && !via && !onAndroid && params.get("preview") !== "tiktok" && history.replaceState) {
+  // Inside TikTok, reload once as ?via=tiktok_bio, so that "Open in browser"
+  // opens that address and goes straight to the App Store (below) instead of
+  // showing this page again. TikTok ignored a silent history.replaceState
+  // (tested 18 Dec 2026), so this is a real navigation; it runs in the head,
+  // before anything is drawn. Not for ?preview=tiktok.
+  if (inTikTok && !via && !onAndroid && params.get("preview") !== "tiktok") {
     params.set("via", "tiktok_bio");
-    history.replaceState(null, "", location.pathname + "?" + params.toString() + location.hash);
-    via = "tiktok_bio";
-    campaign = via;
+    location.replace(location.pathname + "?" + params.toString() + location.hash);
+    return;
   }
 
   var root = document.documentElement;

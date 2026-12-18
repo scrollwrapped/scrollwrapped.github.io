@@ -24,6 +24,16 @@
   if (!/^[a-z0-9_]{1,40}$/.test(via)) via = "";
   var campaign = via || "website";
 
+  // Inside TikTok, label the page's own address, so that "Open in browser"
+  // opens scrollwrapped.com/?via=tiktok_bio and goes straight to the App Store
+  // (below) instead of showing this page again. Not for ?preview=tiktok.
+  if (inTikTok && !via && !onAndroid && params.get("preview") !== "tiktok" && history.replaceState) {
+    params.set("via", "tiktok_bio");
+    history.replaceState(null, "", location.pathname + "?" + params.toString() + location.hash);
+    via = "tiktok_bio";
+    campaign = via;
+  }
+
   var root = document.documentElement;
   if (inTikTok) root.classList.add("in-tiktok");
   if (onAndroid) root.classList.add("on-android");

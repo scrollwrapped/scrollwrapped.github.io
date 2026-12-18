@@ -1,8 +1,34 @@
 // Scroll Wrapped website. Runs only in the visitor's browser: no cookies,
-// no storage, no analytics, nothing sent anywhere.
+// no storage. Visits are counted with GoatCounter (count() below), which
+// keeps no IP addresses and no visitor IDs.
 (function () {
   var APP_ID = "6836153624";
   var PROVIDER_TOKEN = "129762920";
+
+  // GoatCounter: dashboard at https://scrollwrapped.goatcounter.com. One small
+  // request per count, straight from here (no outside script). Only on the
+  // real site, so local previews and ?preview=tiktok don't count.
+  var COUNTER = "https://scrollwrapped.goatcounter.com/count";
+  var counting = location.hostname === "scrollwrapped.com" &&
+    !/[?&]preview=/.test(location.search);
+  function count(path, isEvent, title) {
+    if (!counting) return;
+    var q = "?p=" + encodeURIComponent(path) +
+      (isEvent ? "&e=true" : "") +
+      (title ? "&t=" + encodeURIComponent(title) : "") +
+      (!isEvent && document.referrer ? "&r=" + encodeURIComponent(document.referrer) : "") +
+      "&s=" + encodeURIComponent([screen.width, screen.height, window.devicePixelRatio || 1].join(",")) +
+      "&rnd=" + Math.random().toString(36).slice(2);
+    try {
+      // keepalive lets the count finish even when the page is leaving for
+      // the App Store straight away.
+      fetch(COUNTER + q, { mode: "no-cors", keepalive: true, credentials: "omit" });
+    } catch (e) {
+      new Image().src = COUNTER + q;
+    }
+  }
+  // /app/ and /get/ are the same bio link.
+  var page = /^\/(app|get)\/?$/.test(location.pathname) ? "/app" : location.pathname;
 
   // The App Store campaign link, labelled so App Store Connect › Analytics ›
   // Campaigns shows where downloads came from.
@@ -40,16 +66,24 @@
   // Someone who came from the bio link and has now opened the page in their
   // own browser has already chosen to download: take them straight there.
   if (via && !inTikTok && !onAndroid) {
+    count("to-app-store-" + campaign, true, "Sent to the App Store (" + campaign + ")");
     location.replace(storeLink(campaign));
     return;
   }
+
+  count(page, false, document.title);
+  if (inTikTok) count("in-tiktok-" + campaign, true, "Opened inside TikTok (" + campaign + ")");
 
   document.addEventListener("DOMContentLoaded", function () {
     var buttons = document.querySelectorAll("[data-store]");
     var banner = document.querySelector(".tiktok-banner");
     buttons.forEach(function (button) {
       button.href = storeLink(campaign);
-      if (inTikTok) {
+      if (!inTikTok) {
+        button.addEventListener("click", function () {
+          count("store-button-" + campaign, true, "Tapped App Store button (" + campaign + ")");
+        });
+      } else {
         // The link won't open inside TikTok: point at the instructions instead.
         button.addEventListener("click", function (event) {
           event.preventDefault();
